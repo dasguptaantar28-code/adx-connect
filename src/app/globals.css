@@ -1,0 +1,105 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 168 22% 5%;
+    --foreground: 0 0% 100%;
+    --card: 169 22% 8%;
+    --card-foreground: 0 0% 100%;
+    --popover: 169 24% 7%;
+    --popover-foreground: 0 0% 100%;
+    --primary: 187 100% 42%;
+    --primary-foreground: 165 23% 3%;
+    --secondary: 168 18% 13%;
+    --secondary-foreground: 0 0% 100%;
+    --muted: 168 18% 12%;
+    --muted-foreground: 160 10% 68%;
+    --accent: 195 91% 34%;
+    --accent-foreground: 0 0% 100%;
+    --destructive: 0 72% 51%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 168 20% 16%;
+    --input: 168 20% 16%;
+    --ring: 187 100% 42%;
+    --radius: 0.85rem;
+  }
+
+  html.light {
+    --background: 160 20% 98%;
+    --foreground: 168 30% 8%;
+    --card: 0 0% 100%;
+    --card-foreground: 168 30% 8%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 168 30% 8%;
+    --primary: 195 91% 34%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 165 18% 93%;
+    --secondary-foreground: 168 30% 12%;
+    --muted: 165 15% 94%;
+    --muted-foreground: 165 10% 40%;
+    --accent: 146 83% 26%;
+    --accent-foreground: 0 0% 100%;
+    --destructive: 0 72% 48%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 165 15% 86%;
+    --input: 165 15% 86%;
+    --ring: 195 91% 34%;
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground antialiased selection:bg-brand-cyan/30 selection:text-white;
+  }
+}
+
+.adx-glass {
+  @apply bg-card/80 backdrop-blur-xl border border-white/10;
+}
+
+html.light .adx-glass {
+  @apply bg-white/85 backdrop-blur-xl border border-black/10;
+}
+
+.adx-gradient-text {
+  background: linear-gradient(135deg, #22c55e 0%, #00c9d8 55%, #087ea4 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.adx-gradient-btn {
+  background: linear-gradient(90deg, #0b7a3b 0%, #087ea4 60%, #00c9d8 100%);
+  transition: transform 0.15s ease, filter 0.15s ease, box-shadow 0.2s ease;
+}
+
+.adx-gradient-btn:hover {
+  filter: brightness(1.08);
+  box-shadow: 0 0 24px -4px rgba(0, 201, 216, 0.45);
+}
+
+.adx-story-ring {
+  background: linear-gradient(135deg, #0b7a3b, #00c9d8, #087ea4);
+}
+
+/* Custom sleek scrollbar */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(167, 181, 176, 0.22);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(0, 201, 216, 0.45);
+}
