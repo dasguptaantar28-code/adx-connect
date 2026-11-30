@@ -27,6 +27,8 @@ function LoginContent() {
   const [submitting, setSubmitting] = useState(false);
   const [oauthLoading, setOauthLoading] = useState(false);
   const [googleEnabled, setGoogleEnabled] = useState<boolean | null>(null);
+  const [unconfirmedEmail, setUnconfirmedEmail] = useState<string | null>(null);
+  const [resending, setResending] = useState(false);
 
   useEffect(() => {
     const { url, anonKey } = getSupabasePublicEnv();
@@ -70,13 +72,41 @@ function LoginContent() {
     setSubmitting(false);
 
     if (error) {
+      if (error.message.toLowerCase().includes('email not confirmed')) {
+        setUnconfirmedEmail(values.email);
+      }
       toast({ title: 'Sign in failed', description: error.message, tone: 'error' });
       return;
     }
 
+    setUnconfirmedEmail(null);
     toast({ title: 'Welcome back to ADX Connect', tone: 'success' });
     router.push(nextPath.startsWith('/') ? nextPath : '/home');
     router.refresh();
+  };
+
+  const handleResendConfirmation = async () => {
+    if (!unconfirmedEmail) return;
+    const supabase = createClient();
+    if (!supabase) return;
+    setResending(true);
+    const { error } = await supabase.auth.resend({
+      type: 'signup',
+      email: unconfirmedEmail,
+      options: {
+        emailRedirectTo: `${window.location.origin}/auth/callback?next=/onboarding`,
+      },
+    });
+    setResending(false);
+    if (error) {
+      toast({ title: 'Could not resend email', description: error.message, tone: 'error' });
+      return;
+    }
+    toast({
+      title: 'Verification email sent',
+      description: `Check ${unconfirmedEmail} (including Spam/Promotions) for the confirmation link.`,
+      tone: 'success',
+    });
   };
 
   const handleGoogleLogin = async () => {
@@ -169,6 +199,26 @@ function LoginContent() {
               Sign In
             </Button>
           </form>
+
+          {unconfirmedEmail && (
+            <div className="space-y-2 rounded-xl border border-brand-cyan/30 bg-brand-cyan/10 p-3 text-xs">
+              <p className="text-foreground">
+                Your email <strong>{unconfirmedEmail}</strong> is not confirmed yet. Check your
+                inbox or spam folder, or resend the link below.
+              </p>
+              <Button
+                type="button"
+                size="sm"
+                variant="secondary"
+                className="w-full"
+                onClick={handleResendConfirmation}
+                disabled={resending}
+              >
+                {resending && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+                Resend Verification Email
+              </Button>
+            </div>
+          )}
 
           <div className="relative py-2">
             <div className="absolute inset-0 flex items-center">
