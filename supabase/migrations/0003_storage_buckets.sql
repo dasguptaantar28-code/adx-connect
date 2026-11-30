@@ -55,7 +55,11 @@ create policy "Conversation members read private message attachments"
   to authenticated
   using (
     bucket_id = 'messages'
-    and public.is_conversation_member(((storage.foldername(name))[1])::uuid, auth.uid())
+    and exists (
+      select 1 from public.conversation_members cm
+      where cm.conversation_id::text = (storage.foldername(name))[1]
+        and cm.user_id = auth.uid()
+    )
   );
 
 create policy "Conversation members upload private message attachments"
@@ -63,6 +67,10 @@ create policy "Conversation members upload private message attachments"
   to authenticated
   with check (
     bucket_id = 'messages'
-    and public.is_conversation_member(((storage.foldername(name))[1])::uuid, auth.uid())
+    and exists (
+      select 1 from public.conversation_members cm
+      where cm.conversation_id::text = (storage.foldername(name))[1]
+        and cm.user_id = auth.uid()
+    )
     and (storage.foldername(name))[2] = auth.uid()::text
   );
