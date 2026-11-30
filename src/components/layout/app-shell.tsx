@@ -33,6 +33,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { AIAssistantModal } from '@/components/ai/ai-assistant-modal';
+import { InstallAppButton } from '@/components/pwa/pwa-provider';
 import { useTheme } from '@/components/providers/theme-provider';
 import { createClient } from '@/lib/supabase/client';
 import { cn } from '@/lib/utils';
@@ -152,6 +153,7 @@ export function AppShell({
           </form>
 
           <div className="flex items-center gap-2">
+            <InstallAppButton className="hidden rounded-full md:inline-flex" />
             <Button
               type="button"
               variant="secondary"

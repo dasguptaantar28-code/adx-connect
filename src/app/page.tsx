@@ -15,6 +15,7 @@ import {
   CheckCircle2,
 } from 'lucide-react';
 import { AdxLogo } from '@/components/brand/adx-logo';
+import { InstallAppButton } from '@/components/pwa/pwa-provider';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { isSupabaseConfigured } from '@/lib/supabase/config';
@@ -91,6 +92,7 @@ export default async function LandingPage() {
             </Link>
           </nav>
           <div className="flex items-center gap-2.5">
+            <InstallAppButton className="hidden border-white/20 sm:inline-flex" />
             {session ? (
               <Link href="/home">
                 <Button size="sm" className="gap-1.5">
