@@ -1,6 +1,6 @@
 'use client';
 
-import { Suspense, useState } from 'react';
+import { Suspense, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useForm } from 'react-hook-form';
@@ -12,6 +12,7 @@ import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { useToast } from '@/components/ui/toast';
 import { createClient } from '@/lib/supabase/client';
+import { getSupabasePublicEnv } from '@/lib/supabase/config';
 import { loginSchema } from '@/schemas/auth';
 import type { z } from 'zod';
 
@@ -25,6 +26,22 @@ function LoginContent() {
   const { toast } = useToast();
   const [submitting, setSubmitting] = useState(false);
   const [oauthLoading, setOauthLoading] = useState(false);
+  const [googleEnabled, setGoogleEnabled] = useState<boolean | null>(null);
+
+  useEffect(() => {
+    const { url, anonKey } = getSupabasePublicEnv();
+    if (!url || !anonKey) return;
+    fetch(`${url}/auth/v1/settings`, { headers: { apikey: anonKey } })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data: { external?: { google?: boolean } } | null) => {
+        if (data?.external) {
+          setGoogleEnabled(Boolean(data.external.google));
+        }
+      })
+      .catch(() => {
+        // Ignore network errors; fallback check happens on click
+      });
+  }, []);
 
   const {
     register,
@@ -69,6 +86,16 @@ function LoginContent() {
         title: 'Supabase not configured',
         description: 'Configure Supabase environment variables to enable Google OAuth.',
         tone: 'error',
+      });
+      return;
+    }
+
+    if (googleEnabled === false) {
+      toast({
+        title: 'Google Sign-In is not enabled yet',
+        description:
+          'Enable Google under Supabase Dashboard → Authentication → Providers → Google, or sign in with Email & Password.',
+        tone: 'info',
       });
       return;
     }
@@ -160,7 +187,9 @@ function LoginContent() {
             disabled={oauthLoading}
           >
             {oauthLoading && <Loader2 className="h-4 w-4 animate-spin" />}
-            Continue with Google
+            {googleEnabled === false
+              ? 'Google Sign-In (Enable in Supabase Auth)'
+              : 'Continue with Google'}
           </Button>
 
           <p className="text-center text-xs text-brand-secondary">
